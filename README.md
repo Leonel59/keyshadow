@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/screenshots/hero.jpg" alt="KEYSHADOW // 0x41 — Zero-Content Detection of Human-Mimicking AI Agents in SSH Sessions Within 10 Seconds" width="100%" />
+  <img src="docs/screenshots/hero-red-alert.jpg" alt="KEYSHADOW // 0x41 — Zero-Content Detection of Human-Mimicking AI Agents in SSH Sessions Within 10 Seconds" width="100%" />
 </p>
 
 ```text
