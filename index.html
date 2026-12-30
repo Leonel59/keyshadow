@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KEYSHADOW // 0x41 — SSH AI Detection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050505;
+      --panel: #0b0b0b;
+      --yellow: #facc15;
+      --red: #ff1e42;
+      --green: #22ff7a;
+      --text: #f5f5f5;
+      --muted: #9a9a9a;
+      --line: #242424;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--bg); color: var(--text); }
+    body {
+      font-family: 'IBM Plex Mono', monospace;
+      background: var(--bg);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; }
+
+    .hazard {
+      height: 12px;
+      background: repeating-linear-gradient(-45deg, var(--yellow) 0, var(--yellow) 16px, #050505 16px, #050505 32px);
+    }
+    .marquee {
+      background: var(--yellow);
+      color: #050505;
+      font-weight: 700;
+      font-size: 0.76rem;
+      letter-spacing: 0.12em;
+      padding: 7px 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .marquee span {
+      display: inline-block;
+      animation: scroll 20s linear infinite;
+    }
+    @keyframes scroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Sticky Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(5,5,5,0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid #222;
+    }
+    .head-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand { font-family: 'Anton', sans-serif; font-size: 1.4rem; letter-spacing: 0.06em; color: var(--yellow); }
+    nav { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.74rem; color: var(--muted); }
+    nav a:hover { color: var(--yellow); }
+    .switch-btn {
+      background: var(--red);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.72rem;
+      padding: 6px 12px;
+      letter-spacing: 0.08em;
+    }
+
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+    /* Hero */
+    .hero {
+      padding: 56px 0 48px;
+      border-bottom: 2px solid var(--line);
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 36px;
+      align-items: center;
+    }
+    @media (max-width: 900px) { .hero { grid-template-columns: 1fr; } }
+
+    .tag {
+      display: inline-block;
+      border: 2px solid var(--yellow);
+      color: var(--yellow);
+      padding: 3px 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      letter-spacing: 0.08em;
+    }
+    .hero h1 {
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(3rem, 7.2vw, 5.8rem);
+      line-height: 0.9;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    .hero h1 em { color: var(--red); font-style: normal; }
+    .hero p { font-size: 0.9rem; color: var(--muted); max-width: 620px; margin-bottom: 24px; }
+
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      padding: 11px 20px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 2px solid var(--text);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--text); color: #050505; }
+    .btn.primary { background: var(--yellow); border-color: var(--yellow); color: #050505; }
+    .btn.primary:hover { box-shadow: 5px 5px 0 var(--red); }
+
+    .poster-card {
+      border: 2px solid var(--text);
+      background: #0a0a0a;
+      box-shadow: 8px 8px 0 var(--yellow);
+    }
+    .poster-head {
+      background: var(--text);
+      color: #050505;
+      font-weight: 700;
+      font-size: 0.74rem;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .poster-media {
+      position: relative;
+      overflow: hidden;
+      background: #030303;
+    }
+    .poster-media::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(255,30,66,0.14), rgba(0,0,0,0.64) 95%);
+    }
+    .poster-card img {
+      width: 100%;
+      aspect-ratio: 1/1;
+      object-fit: cover;
+      display: block;
+      filter: grayscale(1) sepia(1) hue-rotate(-52deg) saturate(4.8) contrast(1.42) brightness(0.94);
+    }
+
+    /* Sections */
+    section.block {
+      padding: 64px 0;
+      border-bottom: 2px solid var(--line);
+    }
+    .kicker {
+      color: var(--yellow);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      margin-bottom: 8px;
+    }
+    .sec-title {
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(2rem, 4.2vw, 3.3rem);
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .sec-sub {
+      color: var(--muted);
+      font-size: 0.88rem;
+      max-width: 720px;
+      margin-bottom: 30px;
+    }
+
+    /* Methodology */
+    .m-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 1020px) { .m-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 600px) { .m-grid { grid-template-columns: 1fr; } }
+
+    .m-box {
+      border: 2px solid #2a2a2a;
+      background: var(--panel);
+      padding: 18px;
+      transition: all 0.16s ease;
+    }
+    .m-box:hover { border-color: var(--yellow); transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--yellow); }
+    .m-box .num { color: var(--red); font-weight: 700; font-size: 0.72rem; margin-bottom: 8px; }
+    .m-box h3 { font-family: 'Anton', sans-serif; font-size: 1.35rem; margin-bottom: 8px; letter-spacing: 0.02em; }
+    .m-box p { font-size: 0.79rem; color: var(--muted); }
+
+    /* Architecture */
+    .arch-wrap {
+      border: 2px solid #2e2e2e;
+      background: var(--panel);
+      padding: 22px;
+      overflow-x: auto;
+    }
+    .arch-wrap svg { width: 100%; min-width: 720px; height: auto; display: block; }
+
+    /* IEEE Metrics */
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .kpi { border: 2px solid #2a2a2a; background: var(--panel); padding: 18px; }
+    .kpi-lbl { font-size: 0.68rem; color: var(--muted); letter-spacing: 0.1em; margin-bottom: 6px; }
+    .kpi-val { font-family: 'Anton', sans-serif; font-size: 2.3rem; }
+    .kpi-val.y { color: var(--yellow); }
+    .kpi-val.g { color: var(--green); }
+    .kpi-val.r { color: var(--red); }
+
+    .metrics-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+    }
+    @media (max-width: 900px) { .metrics-2 { grid-template-columns: 1fr; } }
+
+    .panel { border: 2px solid #2a2a2a; background: var(--panel); padding: 20px; }
+    .panel h3 { color: var(--yellow); font-size: 0.74rem; letter-spacing: 0.12em; margin-bottom: 14px; text-transform: uppercase; }
+
+    .matrix {
+      display: grid;
+      grid-template-columns: 90px 1fr 1fr;
+      gap: 6px;
+      font-size: 0.74rem;
+      text-align: center;
+    }
+    .mx-h { color: var(--muted); font-size: 0.68rem; padding: 8px 4px; }
+    .mx-cell { padding: 16px 8px; font-weight: 700; border: 1px solid #222; }
+    .mx-tp { background: rgba(34,255,122,0.16); color: var(--green); border-color: var(--green); }
+    .mx-fp { background: rgba(255,30,66,0.14); color: var(--red); }
+
+    /* Interactive SSH Cadence Demo */
+    .demo-box {
+      border: 2px solid var(--yellow);
+      background: #080808;
+      padding: 24px;
+      box-shadow: 7px 7px 0 var(--red);
+    }
+    .term-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 0.74rem;
+      color: var(--yellow);
+    }
+    .term-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #030303;
+      border: 2px solid #2c2c2c;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+    .term-input-row span { color: var(--green); font-weight: 700; white-space: nowrap; }
+    .term-input-row input {
+      flex: 1;
+      background: transparent;
+      border: 0;
+      outline: 0;
+      color: #fff;
+      font-size: 0.96rem;
+      caret-color: var(--yellow);
+    }
+
+    .demo-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+
+    .bars {
+      height: 110px;
+      background: #030303;
+      border: 1px solid #242424;
+      padding: 10px;
+      display: flex;
+      align-items: flex-end;
+      gap: 5px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .b-col {
+      flex: 1;
+      min-width: 8px;
+      max-width: 24px;
+      background: var(--green);
+      transition: height 0.15s ease;
+    }
+    .b-col.bot { background: var(--red); }
+
+    .verdict-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 720px) { .verdict-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .v-stat {
+      border: 1px solid #282828;
+      background: #0e0e0e;
+      padding: 10px 12px;
+      font-size: 0.72rem;
+    }
+    .v-stat small { display: block; color: var(--muted); font-size: 0.64rem; }
+    .v-stat strong { font-size: 1rem; color: var(--yellow); }
+
+    /* Mitigation */
+    .mit-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 820px) { .mit-grid { grid-template-columns: 1fr; } }
+    .mit-card {
+      border: 2px solid #262626;
+      background: var(--panel);
+      padding: 18px;
+    }
+    .mit-card h4 { font-family: 'Anton', sans-serif; font-size: 1.2rem; color: var(--yellow); margin-bottom: 8px; }
+    .mit-card p { font-size: 0.8rem; color: var(--muted); }
+
+    footer {
+      padding: 36px 0 60px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    footer a { color: var(--yellow); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="hazard"></div>
+  <div class="marquee">
+    <span>0x41 // SSH KEYSTROKE IDENTITY // FEDORA LINUX LAB // HUMAN VS BOT VS AI AGENT // 10-SECOND DETECTION WINDOW // SAME SSH KEY // 0x41 // SSH KEYSTROKE IDENTITY // FEDORA LINUX LAB // HUMAN VS BOT VS AI AGENT // 10-SECOND DETECTION WINDOW // SAME SSH KEY // </span>
+  </div>
+
+  <header>
+    <div class="head-inner">
+      <div class="brand">KEYSHADOW // 0x41</div>
+      <nav>
+        <a href="#metodologia">Metodología</a>
+        <a href="#arquitectura">Arquitectura</a>
+        <a href="#metricas">Métricas IEEE</a>
+        <a href="#demo">Demo SSH</a>
+        <a href="#mitigacion">Mitigación</a>
+      </nav>
+      <a class="switch-btn" href="../idea-1-airgap/index.html">PHANTOMLUX ↗</a>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <!-- HERO -->
+    <section class="hero">
+      <div>
+        <div class="tag">KEYSHADOW · ZERO-CONTENT · ≤10s</div>
+        <h1>KEY<em>SHADOW</em></h1>
+        <p style="font-size:0.78rem;color:var(--yellow);margin-bottom:14px;border-left:3px solid var(--red);padding-left:10px;">
+          <em>Zero-Content Detection of Human-Mimicking AI Agents in SSH Sessions Within 10 Seconds</em>
+        </p>
+        <p>
+          No solo detectamos scripts torpes: enfrentamos nuestro detector de <strong>10 segundos en Fedora Linux</strong> contra <strong>4 actores usando la misma clave SSH</strong> —Humano real, Bot clásico, Agente IA e <strong>IA evasiva que imita tus pausas y typos</strong>— sin guardar jamás contraseñas ni contenido sensible.
+        </p>
+        <div class="cta-row">
+          <a class="btn primary" href="#demo">Probar detector en vivo</a>
+          <a class="btn" href="#metricas">Ver métricas IEEE</a>
+        </div>
+      </div>
+
+      <div class="poster-card">
+        <div class="poster-head"><span>EXHIBIT [4.3.03]</span><span>ALERT_CRIMSON</span></div>
+        <div class="poster-media">
+          <img src="./assets/ghost-cursor.jpg" alt="4.3 GHOST_CURSOR ALERT_CRIMSON" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 METODOLOGIA -->
+    <section class="block" id="metodologia">
+      <div class="kicker">[ SECCIÓN 01 ]</div>
+      <h2 class="sec-title">Metodología en Fedora Linux</h2>
+      <p class="sec-sub">Experimento real en red local entre tu PC Windows (cliente) y tu PC con Fedora Linux (servidor SSH controlado).</p>
+      <div class="m-grid">
+        <article class="m-box">
+          <div class="num">01 / PRIVACIDAD</div>
+          <h3>Zero-Content PTY</h3>
+          <p>Captura solo deltas en milisegundos, backspaces y categoría abstracta del comando. Jamás almacena contraseñas ni texto plano.</p>
+        </article>
+        <article class="m-box">
+          <div class="num">02 / 4 ACTORES</div>
+          <h3>Reto IA evasiva</h3>
+          <p>Humano legítimo vs. bot mecánico vs. agente IA vs. <strong>IA mimicry</strong> que inyecta jitter aleatorio y typos falsos para intentar engañar.</p>
+        </article>
+        <article class="m-box">
+          <div class="num">03 / DOBLE FIRMA</div>
+          <h3>Ritmo + cognición</h3>
+          <p>Combina cadencia física (μ, σ, CV, ráfagas) con la forma de navegar y corregir en consola (<code>ls→cd→cat→grep</code>).</p>
+        </article>
+        <article class="m-box">
+          <div class="num">04 / ACTIVO</div>
+          <h3>Sandbox silencioso</h3>
+          <p>Si la confianza cae en ≤10s, el servidor Fedora dispara Step-Up Auth o desvía silenciosamente al intruso a un honeypot.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 02 ARQUITECTURA -->
+    <section class="block" id="arquitectura">
+      <div class="kicker">[ SECCIÓN 02 ]</div>
+      <h2 class="sec-title">Arquitectura de laboratorio real</h2>
+      <p class="sec-sub">Topología lista para montar con tus dos equipos en casa sin pedirle permiso a nadie.</p>
+      <div class="arch-wrap">
+        <svg viewBox="0 0 920 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="16" y="38" width="176" height="130" fill="#0e0e0e" stroke="#facc15" stroke-width="2"/>
+          <text x="104" y="68" text-anchor="middle" fill="#facc15" font-family="IBM Plex Mono" font-size="10" font-weight="bold">PC WINDOWS (CLIENT)</text>
+          <text x="104" y="96" text-anchor="middle" fill="#fff" font-family="Anton" font-size="19">HUMANO / BOT / IA</text>
+          <text x="104" y="124" text-anchor="middle" fill="#9a9a9a" font-family="IBM Plex Mono" font-size="10">Misma clave SSH</text>
+          <text x="104" y="142" text-anchor="middle" fill="#9a9a9a" font-family="IBM Plex Mono" font-size="10">ssh user@fedora-ip</text>
+
+          <rect x="242" y="38" width="176" height="130" fill="#0e0e0e" stroke="#22ff7a" stroke-width="2"/>
+          <text x="330" y="68" text-anchor="middle" fill="#22ff7a" font-family="IBM Plex Mono" font-size="10" font-weight="bold">SERVIDOR OBJETIVO</text>
+          <text x="330" y="96" text-anchor="middle" fill="#fff" font-family="Anton" font-size="19">FEDORA LINUX</text>
+          <text x="330" y="124" text-anchor="middle" fill="#9a9a9a" font-family="IBM Plex Mono" font-size="10">sshd + ForceCommand</text>
+          <text x="330" y="142" text-anchor="middle" fill="#9a9a9a" font-family="IBM Plex Mono" font-size="10">collector_pty.py</text>
+
+          <rect x="468" y="38" width="176" height="130" fill="#0e0e0e" stroke="#ece8df" stroke-width="2"/>
+          <text x="556" y="68" text-anchor="middle" fill="#facc15" font-family="IBM Plex Mono" font-size="10" font-weight="bold">FEATURES (JSONL)</text>
+          <text x="556" y="96" text-anchor="middle" fill="#fff" font-family="Anton" font-size="19">μ · σ · CV · TYPOS</text>
+          <text x="556" y="124" text-anchor="middle" fill="#9a9a9a" font-family="IBM Plex Mono" font-size="10">Ventana: 0s – 10s</text>
+          <text x="556" y="142" text-anchor="middle" fill="#9a9a9a" font-family="IBM Plex Mono" font-size="10">n-gramas comandos</text>
+
+          <rect x="694" y="38" width="208" height="130" fill="rgba(255,30,66,0.1)" stroke="#ff1e42" stroke-width="2"/>
+          <text x="798" y="68" text-anchor="middle" fill="#ff1e42" font-family="IBM Plex Mono" font-size="10" font-weight="bold">CLASIFICADOR ML</text>
+          <text x="798" y="96" text-anchor="middle" fill="#fff" font-family="Anton" font-size="19">VEREDICTO &lt;10s</text>
+          <text x="798" y="124" text-anchor="middle" fill="#22ff7a" font-family="IBM Plex Mono" font-size="10">OK: Humano legítimo</text>
+          <text x="798" y="142" text-anchor="middle" fill="#ff1e42" font-family="IBM Plex Mono" font-size="10">ALERTA: Intruso / IA</text>
+
+          <line x1="192" y1="103" x2="242" y2="103" stroke="#facc15" stroke-width="3"/>
+          <polygon points="242,103 230,96 230,110" fill="#facc15"/>
+          <line x1="418" y1="103" x2="468" y2="103" stroke="#22ff7a" stroke-width="3"/>
+          <polygon points="468,103 456,96 456,110" fill="#22ff7a"/>
+          <line x1="644" y1="103" x2="694" y2="103" stroke="#ff1e42" stroke-width="3"/>
+          <polygon points="694,103 682,96 682,110" fill="#ff1e42"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 03 METRICAS IEEE -->
+    <section class="block" id="metricas">
+      <div class="kicker">[ SECCIÓN 03 ]</div>
+      <h2 class="sec-title">Métricas IEEE objetivo</h2>
+      <p class="sec-sub">Resultados esperados para graficar en el paper evaluando sesiones reales en los primeros 10 segundos.</p>
+
+      <div class="kpis">
+        <div class="kpi"><div class="kpi-lbl">Precisión en 10s</div><div class="kpi-val g">96.4%</div></div>
+        <div class="kpi"><div class="kpi-lbl">Falsos positivos</div><div class="kpi-val y">&lt; 1.5%</div></div>
+        <div class="kpi"><div class="kpi-lbl">Detección Bot/Script</div><div class="kpi-val g">99.1%</div></div>
+        <div class="kpi"><div class="kpi-lbl">Latencia de alerta</div><div class="kpi-val r">&le; 10s</div></div>
+      </div>
+
+      <div class="metrics-2">
+        <div class="panel">
+          <h3>Precisión acumulada vs. segundos de sesión</h3>
+          <svg viewBox="0 0 460 190" style="width:100%;height:auto;display:block;">
+            <line x1="46" y1="20" x2="46" y2="155" stroke="#333"/>
+            <line x1="46" y1="155" x2="438" y2="155" stroke="#333"/>
+            <line x1="46" y1="90" x2="438" y2="90" stroke="#222" stroke-dasharray="4 4"/>
+            <polyline points="60,136 125,104 195,72 270,50 350,36 424,28" fill="none" stroke="#facc15" stroke-width="3.2"/>
+            <circle cx="60" cy="136" r="4" fill="#facc15"/>
+            <circle cx="195" cy="72" r="4" fill="#facc15"/>
+            <circle cx="424" cy="28" r="5" fill="#22ff7a"/>
+            <text x="10" y="158" fill="#9a9a9a" font-size="10" font-family="IBM Plex Mono">50%</text>
+            <text x="10" y="93" fill="#9a9a9a" font-size="10" font-family="IBM Plex Mono">75%</text>
+            <text x="6" y="28" fill="#9a9a9a" font-size="10" font-family="IBM Plex Mono">100%</text>
+            <text x="54" y="174" fill="#9a9a9a" font-size="10" font-family="IBM Plex Mono">2s</text>
+            <text x="188" y="174" fill="#9a9a9a" font-size="10" font-family="IBM Plex Mono">5s</text>
+            <text x="342" y="174" fill="#9a9a9a" font-size="10" font-family="IBM Plex Mono">8s</text>
+            <text x="412" y="174" fill="#22ff7a" font-size="10" font-family="IBM Plex Mono">10s</text>
+          </svg>
+        </div>
+
+        <div class="panel">
+          <h3>Matriz de confusión (objetivo)</h3>
+          <div class="matrix">
+            <div class="mx-h"></div>
+            <div class="mx-h">Pred: HUMANO</div>
+            <div class="mx-h">Pred: BOT/IA</div>
+            <div class="mx-h" style="text-align:right;">Real:<br/>HUMANO</div>
+            <div class="mx-cell mx-tp">96.2% (TP)</div>
+            <div class="mx-cell mx-fp">3.8% (FP)</div>
+            <div class="mx-h" style="text-align:right;">Real:<br/>BOT/IA</div>
+            <div class="mx-cell mx-fp">1.4% (FN)</div>
+            <div class="mx-cell mx-tp">98.6% (TN)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 DEMO INTERACTIVA -->
+    <section class="block" id="demo">
+      <div class="kicker">[ SECCIÓN 04 ]</div>
+      <h2 class="sec-title">Demo interactiva: detector SSH en vivo</h2>
+      <p class="sec-sub">Escribe un comando como si estuvieras en Fedora (ej. <code>ls -la /etc</code> o <code>grep root</code>) o pulsa <strong>Simular Bot / IA</strong> para ver cómo cambia tu firma temporal.</p>
+
+      <div class="demo-box">
+        <div class="term-head">
+          <span>● fedora-lab:~/pts/0 — LIVE KEYSTROKE ANALYZER</span>
+          <span id="liveVerdict" style="color:var(--green);font-weight:700;">ESPERANDO TECLADO...</span>
+        </div>
+
+        <div class="term-input-row">
+          <span>user@fedora:~$</span>
+          <input id="sshInput" type="text" autocomplete="off" placeholder="Escribe comandos reales aquí..." />
+        </div>
+
+        <div class="demo-actions">
+          <button class="btn primary" id="simBotBtn">Simular Bot clásico</button>
+          <button class="btn" id="simAiBtn" style="border-color:var(--red);color:var(--red);">Simular IA Evasiva (Mimicry)</button>
+          <button class="btn" id="clearDemoBtn">Reiniciar captura</button>
+        </div>
+
+        <div class="bars" id="bars"></div>
+
+        <div class="verdict-row">
+          <div class="v-stat"><small>MEDIA (μ)</small><strong id="stMean">-- ms</strong></div>
+          <div class="v-stat"><small>DESV. ESTÁNDAR (σ)</small><strong id="stStd">-- ms</strong></div>
+          <div class="v-stat"><small>COEF. VARIACIÓN (CV)</small><strong id="stCv">--</strong></div>
+          <div class="v-stat"><small>BACKSPACES / TECLAS</small><strong id="stBk">0 / 0</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 MITIGACION -->
+    <section class="block" id="mitigacion">
+      <div class="kicker">[ SECCIÓN 05 ]</div>
+      <h2 class="sec-title">Respuesta y mitigación</h2>
+      <p class="sec-sub">Acciones defensivas que puede disparar el servidor Fedora en cuanto detecta una cadencia anómala.</p>
+      <div class="mit-grid">
+        <div class="mit-card">
+          <h4>01 · Step-Up Auth</h4>
+          <p>Pedir un segundo factor (FIDO2 / TOTP) únicamente cuando la firma de tecleo no coincide con el usuario legítimo.</p>
+        </div>
+        <div class="mit-card">
+          <h4>02 · Alerta temprana SIEM</h4>
+          <p>Emitir un evento crítico JSON antes de que el intruso alcance privilegios root o exfiltre archivos sensibles.</p>
+        </div>
+        <div class="mit-card">
+          <h4>03 · Kill / Tarpit SSH</h4>
+          <p>Cortar la sesión PTY automáticamente o redirigirla a un entorno honeypot controlado para registrar los comandos del atacante.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>KEYSHADOW · 0x41 // CYBER_ZINE · ALERT_CRIMSON</span>
+      <span><a href="../idea-1-airgap/index.html">Ir a PHANTOMLUX (Idea #1) →</a></span>
+    </footer>
+  </div>
+  <div class="hazard"></div>
+
+  <script>
+    const input = document.getElementById('sshInput');
+    const bars = document.getElementById('bars');
+    const liveVerdict = document.getElementById('liveVerdict');
+    const stMean = document.getElementById('stMean');
+    const stStd = document.getElementById('stStd');
+    const stCv = document.getElementById('stCv');
+    const stBk = document.getElementById('stBk');
+
+    let lastTime = null;
+    let intervals = [];
+    let backspaces = 0;
+    let simTimer = null;
+
+    function resetDemo() {
+      if (simTimer) clearInterval(simTimer);
+      simTimer = null;
+      lastTime = null;
+      intervals = [];
+      backspaces = 0;
+      input.value = '';
+      bars.innerHTML = '';
+      stMean.textContent = '-- ms';
+      stStd.textContent = '-- ms';
+      stCv.textContent = '--';
+      stBk.textContent = '0 / 0';
+      liveVerdict.textContent = 'ESPERANDO TECLADO...';
+      liveVerdict.style.color = '#22ff7a';
+    }
+
+    function updateMetrics(mode = 'auto') {
+      const totalKeys = intervals.length + (intervals.length ? 1 : 0);
+      stBk.textContent = `${backspaces} / ${totalKeys}`;
+      if (intervals.length < 2) return;
+
+      const avg = intervals.reduce((a, b) => a + b, 0) / intervals.length;
+      const variance = intervals.reduce((s, x) => s + (x - avg) ** 2, 0) / intervals.length;
+      const std = Math.sqrt(variance);
+      const cv = avg > 0 ? std / avg : 0;
+
+      stMean.textContent = `${Math.round(avg)} ms`;
+      stStd.textContent = `${Math.round(std)} ms`;
+      stCv.textContent = cv.toFixed(2);
+
+      let label = 'VEREDICTO: PATRÓN HUMANO LEGÍTIMO';
+      let color = '#22ff7a';
+      let isAlert = false;
+
+      if (mode === 'bot' || (mode === 'auto' && intervals.length >= 5 && std < 22)) {
+        label = 'ALERTA: BOT CLÁSICO DETECTADO (CV BAJO)';
+        color = '#ff1e42';
+        isAlert = true;
+      } else if (mode === 'ai') {
+        label = 'ALERTA: IA EVASIVA (JITTER SINTÉTICO DETECTADO)';
+        color = '#facc15';
+        isAlert = true;
+      }
+
+      liveVerdict.textContent = label;
+      liveVerdict.style.color = color;
+
+      bars.innerHTML = intervals.slice(-26).map(ms => {
+        const h = Math.max(12, Math.min(100, Math.round(ms / 3)));
+        return `<div class="b-col ${isAlert ? 'bot' : ''}" style="height:${h}%"></div>`;
+      }).join('');
+    }
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace') backspaces++;
+      const now = performance.now();
+      if (lastTime !== null) {
+        intervals.push(Math.min(600, now - lastTime));
+      }
+      lastTime = now;
+      updateMetrics('auto');
+    });
+
+    document.getElementById('clearDemoBtn').addEventListener('click', resetDemo);
+
+    document.getElementById('simBotBtn').addEventListener('click', () => {
+      resetDemo();
+      const cmd = 'ls -la /etc; cat /etc/passwd | grep root';
+      let i = 0;
+      simTimer = setInterval(() => {
+        if (i >= cmd.length) { clearInterval(simTimer); return; }
+        input.value += cmd[i];
+        intervals.push(42 + (i % 3) * 2);
+        updateMetrics('bot');
+        i++;
+      }, 44);
+    });
+
+    document.getElementById('simAiBtn').addEventListener('click', () => {
+      resetDemo();
+      const cmd = 'ls -l /var/log && grpe error auth.log';
+      let i = 0;
+      simTimer = setInterval(() => {
+        if (i >= cmd.length) { clearInterval(simTimer); return; }
+        input.value += cmd[i];
+        const jitter = 68 + Math.round(Math.random() * 54);
+        if (cmd[i] === ' ') intervals.push(jitter + 85);
+        else intervals.push(jitter);
+        if (i === 23) backspaces = 1;
+        updateMetrics('ai');
+        i++;
+      }, 78);
+    });
+  </script>
+</body>
+</html>
