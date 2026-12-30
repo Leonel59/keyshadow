@@ -52,6 +52,10 @@
 > **The firewall passed. The SSH key passed. The logs look clean.**  
 > That is the exact moment traditional security goes blind.
 
+<p align="center">
+  <img src="docs/keyshadow-live-sim.svg" alt="KEYSHADOW Live Intercept Simulation — 10s SSH Detection" width="100%" />
+</p>
+
 **KEYSHADOW** is an experimental cybersecurity research project built around a single brutal question:
 
 > ***If an attacker —or an AI terminal agent— steals your exact SSH key, can we catch them in ≤ 10 seconds just by how they type?***

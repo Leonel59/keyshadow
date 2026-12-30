@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 340" width="920" height="340">
+  <defs>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="2" fill="rgba(255,255,255,0.02)"/>
+    </pattern>
+    <style>
+      .mono { font-family: 'Courier New', Consolas, ui-monospace, monospace; font-size: 13px; }
+      .dim { fill: #6b7280; }
+      .yel { fill: #facc15; font-weight: bold; }
+      .grn { fill: #22ff7a; font-weight: bold; }
+      .red { fill: #ff1e42; font-weight: bold; }
+      .wht { fill: #f3f4f6; }
+      .cursor { animation: blink 0.9s steps(1) infinite; }
+      @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+      .step1 { animation: show1 10s infinite; }
+      .step2 { animation: show2 10s infinite; }
+      .step3 { animation: show3 10s infinite; }
+      .step4 { animation: show4 10s infinite; }
+      .step5 { animation: show5 10s infinite; }
+      .barFill { animation: fillBar 10s linear infinite; transform-origin: 36px 264px; }
+      .flashBorder { animation: borderAlert 10s infinite; }
+      .scanBeam { animation: beam 2.4s linear infinite; }
+
+      @keyframes show1 { 0%, 5% { opacity: 0; } 8%, 95% { opacity: 1; } 100% { opacity: 0; } }
+      @keyframes show2 { 0%, 18% { opacity: 0; } 22%, 95% { opacity: 1; } 100% { opacity: 0; } }
+      @keyframes show3 { 0%, 34% { opacity: 0; } 38%, 95% { opacity: 1; } 100% { opacity: 0; } }
+      @keyframes show4 { 0%, 52% { opacity: 0; } 56%, 95% { opacity: 1; } 100% { opacity: 0; } }
+      @keyframes show5 { 0%, 68% { opacity: 0; } 72%, 95% { opacity: 1; } 100% { opacity: 0; } }
+
+      @keyframes fillBar {
+        0% { width: 0px; fill: #22ff7a; }
+        52% { width: 460px; fill: #facc15; }
+        70%, 95% { width: 640px; fill: #ff1e42; }
+        100% { width: 0px; }
+      }
+      @keyframes borderAlert {
+        0%, 65% { stroke: #facc15; }
+        68%, 74%, 80%, 86%, 92% { stroke: #ff1e42; }
+        71%, 77%, 83%, 89% { stroke: #facc15; }
+        100% { stroke: #facc15; }
+      }
+      @keyframes beam {
+        0% { transform: translateY(0px); opacity: 0.14; }
+        100% { transform: translateY(290px); opacity: 0.04; }
+      }
+    </style>
+  </defs>
+
+  <!-- Outer Frame -->
+  <rect x="2" y="2" width="916" height="336" rx="6" fill="#050607" stroke="#facc15" stroke-width="2" class="flashBorder"/>
+  <rect x="2" y="2" width="916" height="336" rx="6" fill="url(#scan)"/>
+
+  <!-- Titlebar -->
+  <rect x="3" y="3" width="914" height="32" rx="5" fill="#101114"/>
+  <line x1="2" y1="35" x2="918" y2="35" stroke="#26282e" stroke-width="1"/>
+  <circle cx="22" cy="19" r="5" fill="#ff1e42"/>
+  <circle cx="40" cy="19" r="5" fill="#facc15"/>
+  <circle cx="58" cy="19" r="5" fill="#22ff7a"/>
+  <text x="80" y="23" class="mono yel">KEYSHADOW // LIVE_INTERCEPT_GAME — tty/pts0 — fedora-lab</text>
+  <text x="896" y="23" text-anchor="end" class="mono dim">[0x41]</text>
+
+  <!-- Moving scan beam -->
+  <rect x="4" y="38" width="912" height="10" fill="#22ff7a" class="scanBeam"/>
+
+  <!-- Step 1: Accepted key -->
+  <g class="step1">
+    <text x="28" y="70" class="mono dim">[00.0s]</text>
+    <text x="98" y="70" class="mono grn">sshd[1337]:</text>
+    <text x="196" y="70" class="mono wht">Accepted publickey for operator :: SAME_SSH_KEY</text>
+  </g>
+
+  <!-- Step 2: Command typed -->
+  <g class="step2">
+    <text x="28" y="100" class="mono dim">[02.4s]</text>
+    <text x="98" y="100" class="mono yel">user@fedora:~$</text>
+    <text x="218" y="100" class="mono wht">ls -la /etc &amp;&amp; cat passwd | grep root</text>
+    <rect x="526" y="88" width="9" height="15" fill="#22ff7a" class="cursor"/>
+  </g>
+
+  <!-- Step 3: ASCII Cadence Bars -->
+  <g class="step3">
+    <text x="28" y="136" class="mono dim">[05.1s]</text>
+    <text x="98" y="136" class="mono yel">CADENCE_SCAN:</text>
+    <text x="218" y="136" class="mono grn">[</text>
+    <text x="228" y="136" class="mono red">▅▅▆▅▅▆▅▆▅▅▆▅▅▆▅▅▆▅</text>
+    <text x="415" y="136" class="mono grn">]</text>
+    <text x="435" y="136" class="mono wht">μ=74ms  σ=8.9ms  CV=0.12  typos=0</text>
+  </g>
+
+  <!-- Step 4: Verdict -->
+  <g class="step4">
+    <text x="28" y="176" class="mono dim">[08.2s]</text>
+    <text x="98" y="176" class="mono red">[!] VERDICT:</text>
+    <text x="208" y="176" class="mono red">HUMAN-MIMICKING AI DETECTED  (98.4% CONFIDENCE)</text>
+    <text x="28" y="202" class="mono dim">        └─► synthetic jitter pattern matched :: NOT your shadow.</text>
+  </g>
+
+  <!-- Step 5: Active Defense -->
+  <g class="step5">
+    <text x="28" y="236" class="mono dim">[09.1s]</text>
+    <text x="98" y="236" class="mono yel">[ACT]</text>
+    <text x="150" y="236" class="mono grn">ROUTING SESSION -&gt; SILENT SANDBOX (HONEYPOT) ... [TRAPPED]</text>
+  </g>
+
+  <!-- Progress Bar Window 0s -> 10s -->
+  <text x="36" y="256" class="mono dim">DETECTION WINDOW  (0.0s ───────────────────────────► 10.0s)</text>
+  <rect x="36" y="264" width="640" height="16" rx="2" fill="#13151a" stroke="#2c3038"/>
+  <rect x="36" y="264" width="0" height="16" rx="2" fill="#22ff7a" class="barFill"/>
+  <text x="692" y="277" class="mono yel">ZERO-CONTENT</text>
+
+  <!-- Footer Status -->
+  <line x1="2" y1="298" x2="918" y2="298" stroke="#1e2026" stroke-width="1"/>
+  <text x="36" y="320" class="mono dim">HOST: fedora-linux</text>
+  <text x="220" y="320" class="mono dim">PASSWORDS STORED: <tspan class="grn">0</tspan></text>
+  <text x="440" y="320" class="mono dim">MODE: <tspan class="yel">DEFENSE_ACTIVE</tspan></text>
+  <text x="884" y="320" text-anchor="end" class="mono red">&gt; hello, friend.</text>
+</svg>
